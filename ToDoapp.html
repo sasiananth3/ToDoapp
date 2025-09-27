@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple To-Do App</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .task { padding: 8px; border-bottom: 1px solid #ccc; }
+    .done { text-decoration: line-through; color: gray; }
+    button { margin-left: 5px; }
+    input, select { margin: 5px; padding: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Simple To-Do App</h2>
+
+  <input id="taskName" placeholder="Task name">
+  <select id="taskType">
+    <option>Easy</option>
+    <option>Medium</option>
+    <option>Hard</option>
+  </select>
+  <input type="date" id="startDate">
+  <input type="date" id="endDate">
+  <button onclick="addTask()">Add Task</button>
+
+  <div id="taskList"></div>
+
+  <script>
+    let tasks = []; 
+
+    function addTask() {
+      let task = {
+        id: Date.now(),
+        name: document.getElementById("taskName").value,
+        type: document.getElementById("taskType").value,
+        start: document.getElementById("startDate").value,
+        end: document.getElementById("endDate").value,
+        completed: false
+      };
+      tasks.push(task);
+      renderTasks();
+    }
+    function toggleTask(id) {
+      for (let i = 0; i < tasks.length; i++) {
+        if (tasks[i].id === id) {
+          tasks[i].completed = !tasks[i].completed;
+          break;
+        }
+      }
+      renderTasks();
+    }
+    function editTask(id) {
+      for (let i = 0; i < tasks.length; i++) {
+        if (tasks[i].id === id) {
+          let newName = prompt("Edit task name:", tasks[i].name);
+          if (newName !== null && newName.trim() !== "") {
+            tasks[i].name = newName;
+          }
+          break;
+        }
+      }
+      renderTasks();
+    }
+    function deleteTask(id) {
+      for (let i = 0; i < tasks.length; i++) {
+        if (tasks[i].id === id) {
+          tasks.splice(i, 1);
+          break;
+        }
+      }
+      renderTasks();
+    }
+    function renderTasks() {
+      let html = "";
+      for (let i = 0; i < tasks.length; i++) {
+        let task = tasks[i];
+        html += `
+          <div class="task ${task.completed ? 'done' : ''}">
+            <b>${task.name}</b> [${task.type}]
+            (${task.start} → ${task.end})
+            <button onclick="toggleTask(${task.id})">
+              ${task.completed ? "Undo" : "Complete"}
+            </button>
+            <button onclick="editTask(${task.id})">Edit</button>
+            <button onclick="deleteTask(${task.id})">Delete</button>
+          </div>
+        `;
+      }
+      document.getElementById("taskList").innerHTML = html;
+    }
+  </script>
+</body>
+</html>
